@@ -1,0 +1,39 @@
+public class grille {
+
+	String tab[][] = new String[10][10];
+
+	public grille() {
+		for (int j = 0; j < 10; j++) {
+			for (int k = 0; k < 10; k++) {
+				tab[j][k] = " ";
+			}
+		}
+	}
+
+	public grille(String tab[][]) {
+		this.tab = tab;
+	}
+
+	void affiche() {
+		String t;
+		System.out.println("| ||A||B||C||D||E||F||G||H||I||J|");
+		for (int j = 0; j < 10; j++) {
+			t = "";
+			for (int k = 0; k < 10; k++) {
+				t += "|" + this.tab[j][k] + "|";
+			}
+			if (j + 1 == 10)
+				System.out.println((j + 1) + "|" + t);
+			else
+				System.out.println("|" + (j + 1) + "|" + t);
+		}
+	}
+
+	String[][] tabl() {
+		return this.tab;
+	}
+
+	void modif(int ligne, int colonne, String valeur) {
+		this.tab[ligne][colonne] = valeur;
+	}
+}
