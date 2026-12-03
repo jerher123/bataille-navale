@@ -1,0 +1,62 @@
+import java.util.ArrayList;
+import java.util.List;
+
+public class navire {
+	int ligne;      // 0 à 9
+	int colonne;    // 0 à 9
+	String direction;
+	int nb_cases;
+	int nb_touche;
+
+	public navire() {
+		ligne = 0;
+		colonne = 0;
+		direction = "droite";
+		nb_cases = 0;
+		nb_touche = 0;
+	}
+
+	public navire(int ligne, int colonne, String direction, int nb_cases, int nb_touche) {
+		this.ligne = ligne;
+		this.colonne = colonne;
+		this.direction = direction;
+		this.nb_cases = nb_cases;
+		this.nb_touche = nb_touche;
+	}
+
+	// Coordonnées 0-based (aucun décalage ici) : {tableau des lignes, tableau des colonnes}
+	int[][] emplacement() {
+		int[] lignes = new int[nb_cases];
+		int[] colonnes = new int[nb_cases];
+		int dl = 0, dc = 0;
+		switch (direction) { // switch sur String utilise equals()
+			case "droite": dc = 1; break;
+			case "gauche": dc = -1; break;
+			case "bas":    dl = 1; break;
+			case "haut":   dl = -1; break;
+		}
+		for (int i = 0; i < nb_cases; i++) {
+			lignes[i] = ligne + i * dl;
+			colonnes[i] = colonne + i * dc;
+		}
+		return new int[][] { lignes, colonnes };
+	}
+
+	List<int[]> positions() {
+		int[][] temp = emplacement();
+		List<int[]> rep = new ArrayList<>();
+		for (int i = 0; i < temp[0].length; i++) {
+			rep.add(new int[] { temp[0][i], temp[1][i] });
+		}
+		return rep;
+	}
+
+	// Le navire reste-t-il dans la grille 10x10 ?
+	boolean dans_la_grille() {
+		for (int[] p : positions()) {
+			if (p[0] < 0 || p[0] > 9 || p[1] < 0 || p[1] > 9)
+				return false;
+		}
+		return true;
+	}
+}
