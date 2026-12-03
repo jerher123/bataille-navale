@@ -1,0 +1,115 @@
+import java.util.Scanner;
+
+public class verif_grille {
+
+	// Un SEUL Scanner pour tout le programme
+	static final Scanner sc = new Scanner(System.in);
+	static final String[] COLONNES = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J"};
+
+	static boolean verif_symbole(String[][] grille, int ligne, int colonne) {
+		return "X".equals(grille[ligne][colonne]);
+	}
+
+	static String int_to_str(int nb) {
+		return COLONNES[nb];
+	}
+
+	static int str_to_int(String str) {
+		for (int i = 0; i < COLONNES.length; i++) {
+			if (COLONNES[i].equals(str))
+				return i;
+		}
+		return 0;
+	}
+
+	// Lit un entier proprement (pas de plantage si on tape du texte)
+	static int lire_entier(String message) {
+		System.out.println(message);
+		while (true) {
+			String s = sc.nextLine().trim();
+			try {
+				return Integer.parseInt(s);
+			} catch (NumberFormatException e) {
+				System.out.println("Erreur, entrez un nombre.");
+			}
+		}
+	}
+
+	// Retourne la ligne en 0-based (0 à 9)
+	static int entrer_ligne() {
+		int ligne = lire_entier("Entrez un numéro de ligne entre 1 et 10.") - 1;
+		while (ligne < 0 || ligne > 9) {
+			ligne = lire_entier("Erreur, entrez un numéro de ligne entre 1 et 10.") - 1;
+		}
+		return ligne;
+	}
+
+	static String entrer_colonne() {
+		System.out.println("Choisissez une colonne entre A et J.");
+		while (true) {
+			String colonne = sc.nextLine().trim().toUpperCase();
+			for (String c : COLONNES) {
+				if (c.equals(colonne))
+					return colonne;
+			}
+			System.out.println("Erreur, choisissez une colonne entre A et J.");
+		}
+	}
+
+	static String entrer_direction() {
+		System.out.println("Choisissez une direction entre haut, bas, droite et gauche.");
+		String[] tableau = {"haut", "bas", "droite", "gauche"};
+		while (true) {
+			String direction = sc.nextLine().trim().toLowerCase();
+			for (String d : tableau) {
+				if (d.equals(direction))
+					return direction;
+			}
+			System.out.println("Erreur, choisissez une direction entre haut, bas, droite et gauche.");
+		}
+	}
+
+	// Le navire est-il dans la grille et sans case interdite ?
+	static boolean placement_valide(navire nav, String[][] bloques) {
+		if (!nav.dans_la_grille())
+			return false;
+		for (int[] p : nav.positions()) {
+			if (verif_symbole(bloques, p[0], p[1]))
+				return false;
+		}
+		return true;
+	}
+
+	// Marque les cases interdites après le placement d'un navire.
+	// regle_placement = true  : les navires peuvent se toucher -> seules les cases du navire sont bloquées
+	// regle_placement = false : on bloque aussi toutes les cases voisines (diagonales comprises)
+	static void modif_placements_bloques(navire nav, String[][] bloques, boolean regle_placement) {
+		for (int[] p : nav.positions()) {
+			if (regle_placement) {
+				bloques[p[0]][p[1]] = "X";
+			} else {
+				for (int i = -1; i <= 1; i++) {
+					for (int j = -1; j <= 1; j++) {
+						int l = p[0] + i, c = p[1] + j;
+						if (l >= 0 && l <= 9 && c >= 0 && c <= 9)
+							bloques[l][c] = "X";
+					}
+				}
+			}
+		}
+	}
+
+	static boolean is_bloque(int ligne, int colonne, String[][] bloques) {
+		return verif_symbole(bloques, ligne, colonne);
+	}
+
+	static String navire_nom(int taille) {
+		switch (taille) {
+			case 5: return "porte-avions";
+			case 4: return "cuirassé";
+			case 3: return "croiseur";
+			case 2: return "destroyer";
+			default: return "sous-marin";
+		}
+	}
+}
