@@ -1,0 +1,134 @@
+import java.util.ArrayList;
+import java.util.List;
+
+public class code_principal {
+
+	static List<navire> placer_flotte(int[] tailles, boolean regle_placement) {
+		while (true) {
+			List<navire> liste = new ArrayList<>();
+			String[][] bloques = new String[10][10];
+			for (int j = 0; j < 10; j++)
+				for (int k = 0; k < 10; k++)
+					bloques[j][k] = " ";
+			grille g = new grille();
+			boolean recommencer = false;
+
+			System.out.println("Commencez à placer");
+			for (int i = 0; i < tailles.length && !recommencer; i++) {
+				boolean place = false;
+				while (!place && !recommencer) {
+					System.out.println("prochain navire à placer : " + verif_grille.navire_nom(tailles[i]) + " (" + tailles[i] + " cases)");
+					if (regle_placement)
+						System.out.println("rappel : les navires peuvent se toucher.\n");
+					else
+						System.out.println("rappel : les navires ne doivent pas se toucher, même en diagonale.\n");
+					System.out.println("Les emplacements de vos navires sont marqués par des croix");
+					g.affiche();
+
+					int ligne = verif_grille.entrer_ligne();
+					int colonne = verif_grille.str_to_int(verif_grille.entrer_colonne());
+					String direction = verif_grille.entrer_direction();
+					navire nav = new navire(ligne, colonne, direction, tailles[i], 0);
+
+					if (verif_grille.placement_valide(nav, bloques)) {
+						liste.add(nav);
+						verif_grille.modif_placements_bloques(nav, bloques, regle_placement);
+						for (int[] p : nav.positions())
+							g.modif(p[0], p[1], "X");
+						place = true;
+					} else {
+						int rep = verif_grille.lire_entier("L'emplacement choisi pour ce navire n'est pas valide.\n"
+								+ "Vous avez mal placé un navire ? Tapez 0 pour recommencer votre placement depuis le début.\n"
+								+ "Sinon, entrez n'importe quel autre nombre pour réessayer ce navire.");
+						if (rep == 0)
+							recommencer = true;
+					}
+				}
+			}
+			if (!recommencer) {
+				System.out.println("Placement terminé :");
+				g.affiche();
+				return liste;
+			}
+			System.out.println("Grille remise à zéro.\n");
+		}
+	}
+
+	public static void main(String[] args) {
+		boolean regle_nb_navire = true;
+		boolean regle_rejoue = false;
+		boolean regle_placement = true;
+
+		int start = 0;
+		while (start == 0) {
+			start = verif_grille.lire_entier("tapez :\n1 pour jouer\n2 pour les règles\n3 pour modifier les règles\n5 pour quitter");
+
+			if (start == 4) {
+				System.out.println("hhh");
+				start = 0;
+			}
+			else if (start == 2) {
+				if (regle_nb_navire)
+					System.out.println("Vous jouez à la version française de la bataille navale.\n"
+							+ "Vous disposerez d'une flotte de 5 navires :\n"
+							+ "un porte-avions de 5 cases\n"
+							+ "un cuirassé de 4 cases\n"
+							+ "deux croiseurs de 3 cases\n"
+							+ "un destroyer de 2 cases\n");
+				else
+					System.out.println("Vous jouez à la version russe de la bataille navale (« Морской бой », qui se traduit littéralement par « combat naval »).\n"
+							+ "Elle est très répandue en Russie et en Europe de l'Est.\n"
+							+ "Vous disposerez d'une flotte de 10 navires :\n"
+							+ "un cuirassé de 4 cases\n"
+							+ "deux croiseurs de 3 cases\n"
+							+ "trois destroyers de 2 cases\n"
+							+ "quatre sous-marins de 1 case\n");
+
+				System.out.println("Règle de placement :");
+				System.out.println(regle_placement ? "Les navires peuvent se toucher.\n"
+						: "Les navires ne doivent pas se toucher, même en diagonale.\n");
+
+				System.out.println("Règle de tir :");
+				System.out.println(regle_rejoue ? "Si un joueur touche un navire, il peut rejouer.\n"
+						: "Même si un joueur touche un navire, il ne rejouera pas.\n");
+				start = 0;
+			}
+			else if (start == 3) {
+				regle_nb_navire = verif_grille.lire_entier("Tapez :\n"
+						+ "0 si vous souhaitez jouer à la version française avec 5 navires\n"
+						+ "n'importe quel autre nombre si vous souhaitez jouer à la version russe avec 10 navires") == 0;
+				regle_placement = verif_grille.lire_entier("Tapez :\n"
+						+ "0 si vous souhaitez que les navires puissent se toucher\n"
+						+ "n'importe quel autre nombre si vous ne le souhaitez pas") == 0;
+				regle_rejoue = verif_grille.lire_entier("Tapez :\n"
+						+ "0 si vous souhaitez qu'un joueur puisse rejouer s'il touche un navire\n"
+						+ "n'importe quel autre nombre si vous ne le souhaitez pas") == 0;
+				start = 0;
+			}
+			else if (start == 5) {
+				System.out.println("arrêt du jeu");
+			}
+			else if (start == 1) {
+				System.out.println("début de la partie\n\n"
+						+ "C'est au tour du joueur 1 de placer ses navires.\n"
+						+ "Le joueur 2 ne doit pas regarder.\n\n"
+						+ "Voici comment le placement fonctionne :\n"
+						+ "pour chaque navire, on vous demandera le numéro de ligne et la lettre de colonne de la case de départ, ainsi que la direction.\n"
+						+ "par exemple, pour un cuirassé (4 cases) avec la ligne 1, la colonne B et la direction bas, le navire occupera la colonne B, de la ligne 1 à la ligne 4.\n"
+						+ "Une fois qu'un navire est placé, vous ne pouvez plus le déplacer, alors réfléchissez bien !\n"
+						+ "Si vous placez un navire d'une façon qui ne vous plaît pas, vous pouvez recommencer depuis le début en cas de placement invalide.\n");
+
+				int[] ttes_tailles = regle_nb_navire
+						? new int[] {5, 4, 3, 3, 2}
+						: new int[] {4, 3, 3, 2, 2, 2, 1, 1, 1, 1};
+
+				List<navire> liste_navires_J1 = placer_flotte(ttes_tailles, regle_placement);
+				// TODO : placement du joueur 2, puis phase de tir
+			}
+			else {
+				System.out.println("Erreur");
+				start = 0;
+			}
+		}
+	}
+}
